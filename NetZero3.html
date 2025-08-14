@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>淨零碳排闖關大挑戰 (錯題回顧版)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #00796b; /* 深綠色 */
+            --secondary-color: #f9a825; /* 黃色 */
+            --selected-color: #0288d1; /* 藍色 */
+            --correct-color: #4caf50;
+            --incorrect-color: #f44336;
+            --light-bg: #f4f7f6;
+            --dark-text: #333;
+            --light-text: #fff;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 650px;
+            overflow: hidden;
+            border-top: 10px solid var(--primary-color);
+        }
+
+        .screen {
+            padding: 40px;
+        }
+        
+        .screen.centered {
+             text-align: center;
+        }
+
+        .screen h1 {
+            font-size: 2.2em;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .screen p {
+            font-size: 1.2em;
+            color: #555;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .screen img, #question-image-container img {
+            max-width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background-color: #004d40;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #quiz-area {
+            text-align: left;
+        }
+
+        #question-counter {
+            font-size: 1em;
+            font-weight: 700;
+            color: var(--secondary-color);
+            background-color: #fff8e1;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        #question-text {
+            font-size: 1.6em;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            background-color: #f1f1f1;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: left;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: #e0f2f1;
+        }
+        
+        .option-btn.selected {
+            border-color: var(--selected-color);
+            background-color: #e3f2fd;
+            font-weight: 700;
+            color: #1565c0;
+        }
+        
+        #nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+        
+        .nav-btn {
+            padding: 10px 30px;
+            font-size: 1em;
+            background-color: #6c757d;
+        }
+        
+        .nav-btn#next-btn {
+            background-color: var(--secondary-color);
+        }
+        .nav-btn#next-btn:hover {
+            background-color: #f57f17;
+        }
+        .nav-btn#prev-btn:hover {
+             background-color: #495057;
+        }
+
+        #score-text {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        /* 新增：錯題回顧區樣式 */
+        #review-container {
+            margin-top: 40px;
+            text-align: left;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+
+        #review-container h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .review-item {
+            background-color: #fafafa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .review-item .question {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .review-item .answer {
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 8px;
+        }
+
+        .review-item .user-answer {
+            background-color: #ffebee;
+            color: var(--incorrect-color);
+            border-left: 5px solid var(--incorrect-color);
+        }
+
+        .review-item .correct-answer {
+            background-color: #e8f5e9;
+            color: var(--correct-color);
+            border-left: 5px solid var(--correct-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div id="intro-screen" class="screen centered">
+            <h1>淨零地球守護隊</h1>
+            <p>歡迎，勇敢的守護隊員！這是一場10題的深度知識挑戰，準備好啟動你的環保超能力，為地球的「淨零護盾」充能了嗎？</p>
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyN6RtGWRO1GJB1ttBQMcjwuTwCXzPyrgC4Q&s" alt="2050淨零轉型圖像">
+            <button id="start-btn" class="btn">開始挑戰</button>
+        </div>
+
+        <div id="quiz-area" class="screen hidden">
+            <div id="question-counter"></div>
+            <h2 id="question-text"></h2>
+            <div id="question-image-container"></div>
+            <div id="options-buttons" class="options-list"></div>
+            <div id="nav-buttons">
+                <button id="prev-btn" class="btn nav-btn hidden">上一題</button>
+                <button id="next-btn" class="btn nav-btn hidden">下一題</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="screen hidden">
+            <h1>挑戰完成！</h1>
+            <p id="score-text"></p>
+            <p id="result-message"></p>
+            <div id="review-container"></div>
+            <div style="text-align:center; margin-top: 40px;">
+              <button id="restart-btn" class="btn">再次挑戰</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { question: "【第1關：通勤的抉擇】如果你要到1公里外的便利商店，選擇哪種交通方式的「碳足跡」最低？", image: "https://storage.googleapis.com/static-seinsights-tw-prod/images/219fa2eb-b5cf-4096-b26f-b332c15a87ad-w1200.jpg", alt: "一群人在陽光下騎著單車", options: ["騎機車", "開汽車", "步行或騎自行車", "搭乘公車"], correct: 2 },
+            { question: "【第2關：電器的秘密】在購買新的冰箱或冷氣時，要如何選到最省電、最環保的產品？", image: "https://searchome-aws.hmgcdn.com/article/doc46775/imgs20190705153027206.jpg", alt: "冷氣機上的節能標章與能源效率等級", options: ["挑最貴的", "選擇知名大品牌", "認明「節能標章」", "看製造日期"], correct: 2 },
+            { question: "【第3關：淨零的真諦】我們常說的「2050淨零碳排」，真正的意思是什麼？", image: "https://doqvf81n9htmm.cloudfront.net/data/crop_article/115104/0616-31.jpg_1140x855.jpg", alt: "工廠煙囪與遠方的綠色地球", options: ["完全不准排放二氧化碳", "只要多種樹就可以", "讓「排放量」與「清除量」達成平衡", "全世界都改用太陽能"], correct: 2 },
+            { question: "【第4關：餐桌上的革命】下面哪一種午餐，對環境造成的負擔可能最小？", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqUiWDhPPDCrBzmnvdj1cDOQXzx9y5-aX1Fw&s", alt: "一碗豐盛的素食料理", options: ["美國進口厚切牛排", "在地蔬菜豆腐餐", "挪威空運鮭魚沙拉", "雙層牛肉起司堡"], correct: 1 },
+            { question: "【第5關：能源的未來】下列何者「不屬於」再生能源？", image: "https://static.wixstatic.com/media/a61463_2fe9fa19649642b3ad70eb7d0b453f90~mv2.jpg/v1/fill/w_568,h_378,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/a61463_2fe9fa19649642b3ad70eb7d0b453f90~mv2.jpg", alt: "各種能源的圖示，包含太陽能、風力等", options: ["太陽能", "風能", "天然氣發電", "地熱能"], correct: 2 },
+            { question: "【第6關：消費的智慧】哪一種購物習慣，最符合「淨零排放」的永續精神？", image: "https://ibw.bwnet.com.tw/ac_gallery/2021/01/b5213c02-aa67-4cdd-b419-47a37b3c9bc7_620.jpg", alt: "堆積如山的廢棄衣物", options: ["每週購買最新潮的快時尚服飾", "優先選擇二手商品或耐用經典款", "為了方便，喜歡購買一次性產品", "只要打折就大量囤貨"], correct: 1 },
+            { question: "【第7關：資源的循環】「循環經濟」是達成淨零的重要策略，它的核心概念是什麼？", image: "https://www.trademag.org.tw/Upload/tam_tam/749572/%E7%84%A6%E9%BB%9E%E7%94%A2%E6%A5%ADC-521.jpg", alt: "循環經濟的概念圖，包含回收、再利用等環節", options: ["不斷開發新資源來製造商品", "讓資源再生、回收、再利用，減少廢棄物", "將所有廢棄物都燒掉來發電", "用過即丟，刺激消費"], correct: 1 },
+            { question: "【第8關：大地的吸塵器】在自然界中，什麼是吸收並儲存二氧化碳最重要的「碳匯 (Carbon Sink)」？", image: "https://png.pngtree.com/thumb_back/fh260/background/20231015/pngtree-verdant-forest-texture-background-image_13679955.png", alt: "茂密翠綠的森林鳥瞰圖", options: ["繁華的都市水泥叢林", "廣大的沙漠", "海洋與森林生態系", "地底下的煤礦層"], correct: 2 },
+            { question: "【第9關：隱形的能源】為什麼在家「節約用水」，也能幫助減少碳排放？", image: "https://lh5.googleusercontent.com/proxy/5HG3iZomBXwP8rc5WjQBB7Zt3kssf59H-zErZ1K2XhnPgrZIQdxcL31qtKS-E5sALVStEnu5abnBcv_TeMLVVlBcr21uMXl8PLr_6TdhyuU", alt: "水龍頭正在滴水", options: ["因為水蒸氣是主要的溫室氣體", "因為省下了處理、輸送自來水過程中的電力消耗", "因為可以讓水力發電廠的水變多", "其實兩者沒有直接關係"], correct: 1 },
+            { question: "【第10關：政策的力量】許多國家開始徵收「碳費／碳稅」，其最主要目的是什麼？", image: "https://s.yimg.com/ny/api/res/1.2/BPK9jFGhXlhL9ycE8pnd1g--/YXBwaWQ9aGlnaGxhbmRlcjt3PTY0MDtoPTM0Ng--/https://s.yimg.com/os/creatr-uploaded-images/2024-10/8baae720-805a-11ef-b97e-993c66639490", alt: "碳費機制的說明圖", options: ["單純為了增加政府稅收", "讓污染者為其碳排放付出代價，促使其減量", "懲罰每一個開車的市民", "籌措經費發展太空科技"], correct: 1 }
+        ];
+
+        const introScreen = document.getElementById('intro-screen');
+        const quizArea = document.getElementById('quiz-area');
+        const resultScreen = document.getElementById('result-screen');
+        const reviewContainer = document.getElementById('review-container');
+
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+
+        const questionCounterEl = document.getElementById('question-counter');
+        const questionTextEl = document.getElementById('question-text');
+        const questionImageContainer = document.getElementById('question-image-container');
+        const optionsButtonsEl = document.getElementById('options-buttons');
+        const scoreTextEl = document.getElementById('score-text');
+        const resultMessageEl = document.getElementById('result-message');
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', handleNextClick);
+        prevBtn.addEventListener('click', handlePrevClick);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        function startQuiz() {
+            introScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizArea.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            showQuestion();
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        function showQuestion() {
+            while(optionsButtonsEl.firstChild) {
+                optionsButtonsEl.removeChild(optionsButtonsEl.firstChild);
+            }
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionCounterEl.innerText = `第 ${currentQuestionIndex + 1} / ${quizData.length} 題`;
+            questionTextEl.innerText = currentQuestion.question;
+            questionImageContainer.innerHTML = `<img src="${currentQuestion.image}" alt="${currentQuestion.alt}">`;
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerText = option;
+                button.classList.add('option-btn');
+                button.dataset.index = index;
+                if (userAnswers[currentQuestionIndex] === index) {
+                    button.classList.add('selected');
+                }
+                button.addEventListener('click', selectAnswer);
+                optionsButtonsEl.appendChild(button);
+            });
+            updateNavButtons();
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const selectedIndex = parseInt(selectedBtn.dataset.index);
+            userAnswers[currentQuestionIndex] = selectedIndex;
+
+            Array.from(optionsButtonsEl.children).forEach(button => {
+                button.classList.remove('selected');
+            });
+            selectedBtn.classList.add('selected');
+            updateNavButtons();
+        }
+        
+        function updateNavButtons() {
+            prevBtn.classList.toggle('hidden', currentQuestionIndex === 0);
+            nextBtn.classList.toggle('hidden', userAnswers[currentQuestionIndex] === null);
+            nextBtn.innerText = (currentQuestionIndex === quizData.length - 1) ? '完成測驗' : '下一題';
+        }
+        
+        function handleNextClick() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                calculateAndShowResults();
+            }
+        }
+
+        function handlePrevClick() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+        
+        function calculateAndShowResults() {
+            let score = 0;
+            const incorrectQuestions = [];
+
+            quizData.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    score++;
+                } else {
+                    incorrectQuestions.push(index);
+                }
+            });
+
+            quizArea.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            scoreTextEl.innerText = `你的得分：${score} / ${quizData.length}`;
+            
+            let message = "";
+            if (score === 10) {
+                message = "太完美了！你就是「淨零大師」！地球感謝你的付出！";
+            } else if (score >= 7) {
+                message = "表現優異！你是「環保育優生」，對淨零議題有很棒的了解！";
+            } else {
+                message = "感謝你的參與！你是「環保潛力股」，多了解一點，我們就能為地球多盡一份力！";
+            }
+            resultMessageEl.innerText = message;
+            
+            displayReview(incorrectQuestions);
+        }
+        
+        function displayReview(incorrectIndexes) {
+            reviewContainer.innerHTML = ''; // 清空舊內容
+
+            if (incorrectIndexes.length === 0) {
+                reviewContainer.innerHTML = '<h2>恭喜你，全部答對！</h2>';
+                return;
+            }
+
+            const reviewTitle = document.createElement('h2');
+            reviewTitle.innerText = '錯題回顧與訂正';
+            reviewContainer.appendChild(reviewTitle);
+
+            incorrectIndexes.forEach(index => {
+                const questionData = quizData[index];
+                const userAnswerIndex = userAnswers[index];
+                const correctAnswerIndex = questionData.correct;
+
+                const item = document.createElement('div');
+                item.classList.add('review-item');
+
+                const questionText = document.createElement('p');
+                questionText.classList.add('question');
+                questionText.innerText = `第 ${index + 1} 題: ${questionData.question}`;
+                item.appendChild(questionText);
+
+                // 如果使用者有作答（而不是跳過）
+                if (userAnswerIndex !== null) {
+                    const userAnswerText = document.createElement('p');
+                    userAnswerText.classList.add('answer', 'user-answer');
+                    userAnswerText.innerHTML = `<strong>你的答案：</strong> ${questionData.options[userAnswerIndex]}`;
+                    item.appendChild(userAnswerText);
+                }
+                
+                const correctAnswerText = document.createElement('p');
+                correctAnswerText.classList.add('answer', 'correct-answer');
+                correctAnswerText.innerHTML = `<strong>正確答案：</strong> ${questionData.options[correctAnswerIndex]}`;
+                item.appendChild(correctAnswerText);
+                
+                reviewContainer.appendChild(item);
+            });
+        }
+
+    </script>
+</body>
+</html>
